@@ -32,11 +32,18 @@
             reg = <0x40300000 0x10000>;
         };
 
-        rprx_2: rprx@2 {
-                compatible ="redpitaya,rprx";
-                dmas = <&axi_dma_2 0
-                                &axi_dma_2 1>;
-                dma-names = "axidma0", "axidma1";
-                memory-region = <&dma_region>;
+        /*
+         * The AXI DMA of the LA capture (axi_dma_2) for user space: the LA API
+         * (rp-api/api-la, common/dma.cpp) runs its S2MM channel into the reserved
+         * region it maps through /dev/rp_resmem.
+         */
+        la_dma: la_dma@80420000 {
+            compatible = "generic-uio";
+            reg = <0x80420000 0x10000>;
         };
+};
+
+/* The same registers: the xilinx_dma driver must not take them (la_dma above) */
+&axi_dma_2 {
+        status = "disabled";
 };

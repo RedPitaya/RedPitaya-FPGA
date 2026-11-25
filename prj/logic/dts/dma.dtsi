@@ -1,7 +1,7 @@
 /*
  * Disable DMA after boot, must be anabled by a DT overlay
  * TODO: it is probably not necessary to also disable each channel
- * axi_dma_2 is the only DMA of the logic project (rprx@2, the LA capture)
+ * axi_dma_2 is the only DMA of the logic project (the LA capture, la_dma@80420000)
  */
 
 &axi_dma_2 {

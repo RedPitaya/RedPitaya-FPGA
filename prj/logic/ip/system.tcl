@@ -298,8 +298,8 @@ proc create_root_design { parentCell } {
  ] $S_AXI_STR_RX2_aclk
   set S_AXI_STR_RX2_arstn [ create_bd_port -dir I -type rst S_AXI_STR_RX2_arstn ]
 
-  # Only axi_dma_2 is used: the LA capture (S2MM) through rprx@2, whose driver
-  # also takes the MM2S channel. axi_dma_0, _1 and _3 were placeholders of the
+  # Only axi_dma_2 is used: the LA capture (S2MM), driven from user space through
+  # la_dma@80420000 (dts/pl_patch.dtsi, rp-api/api-la common/dma.cpp). axi_dma_0, _1 and _3 were placeholders of the
   # 2016 template (MM2S looped back into their own S2MM, disabled in the DT, no
   # software): they took about 4400 LUT and 9000 FF and filled every slice of
   # the 7z010, where the timing then depended on the placement. axi_dma_2 keeps
