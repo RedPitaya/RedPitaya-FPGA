@@ -385,7 +385,8 @@ rp_delay #(
 );
 
 rp_adc_trig #(
-  .DW  (  DW     )
+  .DW     (  DW     ),
+  .ADC_DW (  ADC_DW )
 ) i_adc_trig (
    // global signals
   .adc_clk_i      ( adc_clk_i[GV]   ),  // ADC clock
@@ -396,6 +397,7 @@ rp_adc_trig #(
   .adc_dv_i       ( dec_val_65                         ),
   .set_tresh_i    ( set_tresh[(GV+1)*DW-1:GV*DW]    ),
   .set_hyst_i     ( set_hyst[(GV+1)*DW-1:GV*DW]     ),
+  .set_hres_i     ( hres_cfg_applied                ),
 
   .adc_trig_p_o   ( adc_trig_p[GV]                  ),
   .adc_trig_n_o   ( adc_trig_n[GV]                  )

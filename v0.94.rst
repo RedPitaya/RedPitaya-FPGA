@@ -539,6 +539,8 @@ Oscilloscope
 +----------+----------------------------------------------------+------+-----+
 |          | Ch A threshold hysteresis. Value must be outside   | 13:0 | R/W |
 |          | to enable trigger again.                           |      |     |
+|          | The limit (threshold +- hysteresis) is kept 2 ADC  |      |     |
+|          | codes inside the ADC range.                        |      |     |
 +----------+----------------------------------------------------+------+-----+
 | **0x24** | **Ch B hysteresis**                                |      |     |
 +----------+----------------------------------------------------+------+-----+
@@ -546,6 +548,8 @@ Oscilloscope
 +----------+----------------------------------------------------+------+-----+
 |          | Ch B threshold hysteresis. Value must be outside   | 13:0 | R/W |
 |          | to enable trigger again.                           |      |     |
+|          | The limit (threshold +- hysteresis) is kept 2 ADC  |      |     |
+|          | codes inside the ADC range.                        |      |     |
 +----------+----------------------------------------------------+------+-----+
 | **0x28** | **Trigger protect**                                |      |     |
 +----------+----------------------------------------------------+------+-----+
@@ -1159,6 +1163,8 @@ Arbitrary Signal Generator (ASG)
         +----------+----------------------------------------------------+------+-----+
         |          | Ch C threshold hysteresis. Value must be outside   | 13:0 | R/W |
         |          | to enable trigger again.                           |      |     |
+        |          | The limit (threshold +- hysteresis) is kept 2 ADC  |      |     |
+        |          | codes inside the ADC range.                        |      |     |
         +----------+----------------------------------------------------+------+-----+
         | **0x24** | **Ch D hysteresis**                                |      |     |
         +----------+----------------------------------------------------+------+-----+
@@ -1166,6 +1172,8 @@ Arbitrary Signal Generator (ASG)
         +----------+----------------------------------------------------+------+-----+
         |          | Ch D threshold hysteresis. Value must be outside   | 13:0 | R/W |
         |          | to enable trigger again.                           |      |     |
+        |          | The limit (threshold +- hysteresis) is kept 2 ADC  |      |     |
+        |          | codes inside the ADC range.                        |      |     |
         +----------+----------------------------------------------------+------+-----+
         | **0x28** | **Other**                                          |      |     |
         +----------+----------------------------------------------------+------+-----+
