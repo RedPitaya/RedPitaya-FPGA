@@ -85,7 +85,7 @@ wire signed [48-1:0]  r3_sum; // r2reg+25+1 = 49->51
 reg  signed [23-1:0]  r3_reg_dsp3; // r3_sum-25 = 23->25
 
 wire signed [40-1:0]  pp_mult; // r4_reg + coeff_pp = 40->42
-wire signed [18-1:0]  r4_sum; // r3shr+1
+wire signed [48-1:0]  r4_sum; // r3shr * 2^16 + pp_mult
 reg  signed [17-1:0]  r4_reg; // r3sum-33-1
 reg  signed [17-1:0]  r3_shr; // r3sum-33-1
 
@@ -155,7 +155,9 @@ end
 //  IIR 2
 
 assign pp_mult = r4_reg * coeff_pp;
-assign r4_sum  = r3_shr + (pp_mult >>> 16);
+// The same value as r3_shr + (pp_mult >>> 16).  Added before the shift, the sum
+// stays in the DSP48E1 and the feedback loop does not go through fabric carry logic.
+assign r4_sum  = (r3_shr <<< 16) + pp_mult;
 
 always @(posedge clk)
 begin
@@ -164,7 +166,7 @@ begin
    r4_reg <= 'h0;     
  end else begin
    r3_shr <= r3_reg_dsp3;
-   r4_reg <= r4_sum;
+   r4_reg <= r4_sum >>> 16;
  end    
 end
 
