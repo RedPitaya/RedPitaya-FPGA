@@ -951,6 +951,23 @@ reg  [ 14-1: 0] set_b_treshm ;
 reg  [ 14-1: 0] set_a_hyst   ;
 reg  [ 14-1: 0] set_b_hyst   ;
 
+// The re-arm limits level +- hysteresis are computed one bit wider and kept 2 codes inside the
+// range of the ADC, as in rp_adc_trig.v: a limit past the end of the scale would wrap to the
+// opposite sign and the hysteresis would be gone
+localparam signed [ 14: 0] LIM_MAX =  (1 <<< 13) - 3 ;
+localparam signed [ 14: 0] LIM_MIN = -(1 <<< 13) + 2 ;
+reg  signed [ 14: 0] sum_a_treshp ;
+reg  signed [ 14: 0] sum_a_treshm ;
+reg  signed [ 14: 0] sum_b_treshp ;
+reg  signed [ 14: 0] sum_b_treshm ;
+
+always @(posedge adc_clk_i) begin
+   sum_a_treshp <= $signed(set_a_tresh) + $signed(set_a_hyst) ;
+   sum_a_treshm <= $signed(set_a_tresh) - $signed(set_a_hyst) ;
+   sum_b_treshp <= $signed(set_b_tresh) + $signed(set_b_hyst) ;
+   sum_b_treshm <= $signed(set_b_tresh) - $signed(set_b_hyst) ;
+end
+
 always @(posedge adc_clk_i)
 if (adc_rstn_i == 1'b0) begin
    adc_scht_ap  <=  2'h0 ;
@@ -962,10 +979,10 @@ if (adc_rstn_i == 1'b0) begin
    adc_trig_bp  <=  1'b0 ;
    adc_trig_bn  <=  1'b0 ;
 end else begin
-   set_a_treshp <= set_a_tresh + set_a_hyst ; // calculate positive
-   set_a_treshm <= set_a_tresh - set_a_hyst ; // and negative treshold
-   set_b_treshp <= set_b_tresh + set_b_hyst ;
-   set_b_treshm <= set_b_tresh - set_b_hyst ;
+   set_a_treshp <= (sum_a_treshp > LIM_MAX) ? LIM_MAX[14-1:0] : sum_a_treshp[14-1:0] ; // calculate positive
+   set_a_treshm <= (sum_a_treshm < LIM_MIN) ? LIM_MIN[14-1:0] : sum_a_treshm[14-1:0] ; // and negative treshold
+   set_b_treshp <= (sum_b_treshp > LIM_MAX) ? LIM_MAX[14-1:0] : sum_b_treshp[14-1:0] ;
+   set_b_treshm <= (sum_b_treshm < LIM_MIN) ? LIM_MIN[14-1:0] : sum_b_treshm[14-1:0] ;
 
    if (adc_dv) begin
            if ($signed(adc_a_dat) >= $signed(set_a_tresh ))      adc_scht_ap[0] <= 1'b1 ;  // treshold reached

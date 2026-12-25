@@ -156,9 +156,19 @@ reg  [ 14-1: 0] set_a_threshm ;
 reg adc_trig_ap;
 reg adc_trig_an;
 
+// The re-arm limits level +- hysteresis are computed one bit wider and kept 2 codes inside the
+// range of the data, as in rp_adc_trig.v: a limit past the end of the scale would wrap to the
+// opposite sign and the hysteresis would be gone
+localparam signed [ 14: 0] LIM_MAX =  (1 <<< 13) - 3 ;
+localparam signed [ 14: 0] LIM_MIN = -(1 <<< 13) + 2 ;
+reg  signed [ 14: 0] sum_a_threshp ;
+reg  signed [ 14: 0] sum_a_threshm ;
+
 always @(posedge clk_i) begin
-   set_a_threshp <= set_a_thresh + set_a_hyst ; // calculate positive
-   set_a_threshm <= set_a_thresh - set_a_hyst ; // and negative threshold
+   sum_a_threshp <= $signed(set_a_thresh) + $signed(set_a_hyst) ;
+   sum_a_threshm <= $signed(set_a_thresh) - $signed(set_a_hyst) ;
+   set_a_threshp <= (sum_a_threshp > LIM_MAX) ? LIM_MAX[14-1:0] : sum_a_threshp[14-1:0] ; // calculate positive
+   set_a_threshm <= (sum_a_threshm < LIM_MIN) ? LIM_MIN[14-1:0] : sum_a_threshm[14-1:0] ; // and negative threshold
    if (rstn_i == 1'b0) begin
       adc_scht_ap  <=  2'h0 ;
       adc_scht_an  <=  2'h0 ;

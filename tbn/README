@@ -54,6 +54,22 @@ line.
   xelab --timescale 1ns/1ps rp_adc_trig_tb -s sim
   xsim sim -runall
 
+  # the same cases on the scope modules with their own trigger code (not used by v0.94).
+  # DUT, DW and the sources of each one:
+  #   red_pitaya_scope      14  rtl/rtl/classic/red_pitaya_scope.v rtl/rtl/red_pitaya_dfilt1.sv
+  #   red_pitaya_scope_Z20  16  rtl/rtl/classic/red_pitaya_scope_Z20.v
+  #   red_pitaya_scope      12  rtl/rtl_250/classic/red_pitaya_scope.v and divide.v, axi_wr_fifo.v, sync.v of
+  #                             rtl/rtl_250, the IP sync_fifo or an empty module instead of it
+  #   red_pitaya_scope, loop_scope  14  prj/Examples/Simple_moving_average/rtl, dfilt1 as above
+  #   red_pitaya_scope      14  prj/pyrpl/rtl with its red_pitaya_dfilt1.v, axi_wr_fifo.v; -d ONE_LEVEL
+  #   red_pitaya_trigger_block  14  prj/pyrpl/rtl with red_pitaya_filter_block.v, red_pitaya_lpf_block.v;
+  #                             -d TRIG_BLOCK
+  # The 12 bit scope and the trigger block need --relax for xvlog and xelab.
+  xvlog -sv -d DUT=red_pitaya_scope -d DW=14 rtl/rtl/classic/red_pitaya_scope.v rtl/rtl/red_pitaya_dfilt1.sv \
+            rtl/rtl/divide.v rtl/rtl/classic/axi_wr_fifo.v tbn/scope_trig_hyst_tb.sv
+  xelab --timescale 1ns/1ps scope_trig_hyst_tb -s sim
+  xsim sim -runall
+
   # pdm against its reference model (tbn/pdm_ref.sv, before the timing pipeline);
   # rtl/rtl_250/pdm.sv is the same file
   xvlog -sv rtl/rtl/pdm.sv tbn/pdm_ref.sv tbn/pdm_eq_tb.sv
